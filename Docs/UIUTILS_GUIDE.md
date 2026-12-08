@@ -1,186 +1,140 @@
-//
-//  UIUTILS_GUIDE.md.swift
-//  InGermany
-//
-//  Created by SUM TJK on 11.10.25.
-//
-📖 UIUtils Guide — InGermany
+# 📖 UIUtils Guide — InGermany
 
-Этот документ описывает все утилиты из папки `UIUtils/`, их назначение и примеры сценариев использования. Он нужен для удобства разработки, будущего расширения проекта и демонстрации архитектуры на собеседованиях.
+Этот документ описывает утилиты и компоненты из папки `UIUtils/`, их назначение и примеры использования. Он нужен для поддержки дизайн-системы (DS), единообразия UI и адаптивности.
 
+> **Актуальность:** документ сверен с текущим деревом проекта (`Docs/project_tree.md`).  
+> **Дата актуализации:** 2026-02-22 (в рамках `chore/docs-cleanup`).
 
+---
 
-## ✅ Уже реализованные
+## 🎨 Design System (DS)
 
-### 1. `Color+Hex.swift`
+### `DesignSystem/DS.swift`
+**Назначение:** Токены дизайн-системы — единый источник правды для отступов, радиусов, типографики, цветов, теней и анимаций.
+**Использование:**
+- Все экраны и карточки (вместо «магических чисел»).
+- `DS.Spacing`, `DS.Radius`, `DS.Typography`, `DS.Color`, `DS.Elevation`, `DS.Interaction`, `DS.Motion`.
 
+### `DesignSystem/CardContainerStyle.swift`
+**Назначение:** Модификатор `cardContainer` для премиальной поверхности карточек (тонкая обводка + двойная тень + опциональный материал).
+**Использование:**
+- `HomeView`, `CategoriesView`, `FavoritesView`, `SearchView`, `ArticleDetailView` и др.
+- Заменяет устаревшие `Theme.sectionCardStyle`, `applyCardStyle`, `cardStyle/lightCardStyle`.
+
+---
+
+## 🎨 Стили и цвета
+
+### `Theme.swift`
+**Назначение:** Базовые цвета, градиенты, отступы, тени (legacy, но совместим с DS).
+**Использование:**
+- Фолбэки и совместимость; новые компоненты должны использовать `DS`.
+
+### `Color+Hex.swift`
 **Назначение:** Инициализация `Color` из HEX-строки.
 **Использование:**
+- Категории (`CategoriesView`) с цветами из JSON.
+- Темизация через HEX.
 
-* Категории (`CategoriesView`) с цветами из JSON.
-* Возможность расширить темизацию через HEX.
-
----
-
-### 2. `Theme.swift`
-
-**Назначение:** Определяет основные стили (цвета, градиенты, отступы, тени).
+### `CardImageStyle.swift`
+**Назначение:** Стиль отображения изображений внутри карточек.
 **Использование:**
+- `ArticleCardView`, `ArticleDetailView`.
 
-* Все карточки (cardStyle, lightCardStyle).
-* Единый стиль UI.
-
----
-
-### 3. `CardStyle.swift`
-
-**Назначение:** Переключение стиля карточек (standard / light).
-**Использование:**
-
-* Настройки внешнего вида (`SettingsView`).
-* Применение в `ArticleCardView`, `FavoritesView`.
-
----
-
-### 4. `CardImageStyle.swift`
-
-**Назначение:** Определяет стиль отображения изображений внутри карточек.
-**Использование:**
-
-* `ArticleCardView`, `ArticleDetailView`.
-* Позволяет пользователю выбирать оформление.
-
----
-
-### 5. `RoundedCorner.swift`
-
+### `RoundedCorner.swift`
 **Назначение:** Скругление только выбранных углов.
 **Использование:**
-
-* Карточки, баннеры.
-* Кастомный дизайн в списках.
+- Карточки, баннеры, кастомный дизайн в списках.
 
 ---
 
-### 6. `Animations.swift`
+## ⚡️ Анимации и интерактивность
 
-**Назначение:** Набор стандартных анимаций.
+### `Animations.swift`
+**Назначение:** Набор стандартных анимаций и переходов.
 **Использование:**
+- `scaleOnAppear`, `pressAnimation`, `slideInAnimation` (совместимо с `DS.Motion`).
 
-* `scaleOnAppear` — появление карточек.
-* `pressAnimation` — отзывчивость при нажатии.
-* `slideInAnimation` — плавный ввод элементов.
-
----
-
-### 7. `ProgressBar.swift`
-
-**Назначение:** Прогресс-бар для чтения или загрузки.
+### `ScaleOnTap.swift`
+**Назначение:** Анимация кнопок и карточек при нажатии.
 **Использование:**
+- Кнопки «Избранное», «PDF», «Сбросить»; карточки на `HomeView`.
 
-* Прогресс чтения в `ArticleDetailView`.
-* Индикаторы загрузки.
-
----
-
-### 8. `ReadingTimeCalculator.swift`
-
-**Назначение:** Оценка времени чтения статьи.
-**Использование:**
-
-* `ArticleDetailView` (индикатор «5 мин чтения»).
-* `ArticleRowView`.
-
----
-
-### 9. `CardSize.swift`
-
-**Назначение:** Расчёт размеров карточек в зависимости от экрана.
-**Использование:**
-
-* `HomeView`, `FavoritesView`.
-* Адаптивный UI для iPhone/iPad.
-
----
-
-### 10. `Environment+ScreenSize.swift`
-
-**Назначение:** Передача `screenSize` через `Environment`.
-**Использование:**
-
-* Динамическая верстка в карточках.
-* Поддержка адаптивного дизайна.
-
----
-
-## 🌟 Новые добавленные (созданные вместе)
-
-### 11. `ShimmerEffect.swift`
-
-**Назначение:** Эффект скелетона при загрузке.
-**Использование:**
-
-* `HomeView`, `SearchView` — пока статьи загружаются.
-* Улучшение UX в местах задержки.
-
----
-
-### 12. `ShakeEffect.swift`
-
+### `ShakeEffect.swift`
 **Назначение:** Анимация ошибки («тряска»).
 **Использование:**
+- `SearchView` при пустом запросе; формы в будущем.
 
-* `SearchView` при пустом запросе.
-* Формы в будущем (например, авторизация).
+### `ShimmerEffect.swift`
+**Назначение:** Эффект скелетона при загрузке.
+**Использование:**
+- `HomeView`, `SearchView`, `PDFLibraryView` (fallback для превью).
 
 ---
 
-### 13. `ScaleOnTap.swift`
+## 📐 Адаптивность и размеры
 
-**Назначение:** Анимация кнопок при нажатии.
+### `CardSize.swift`
+**Назначение:** Расчёт размеров карточек в зависимости от экрана.
 **Использование:**
+- `HomeView`, `FavoritesView`; адаптивный UI для iPhone/iPad.
 
-* Кнопки «Избранное», «PDF», «Сбросить».
-* Карточки в `HomeView`.
+### `Environment+ScreenSize.swift`
+**Назначение:** Передача `screenSize` через `Environment`.
+**Использование:**
+- Динамическая вёрстка в карточках; поддержка адаптивного дизайна.
 
 ---
 
-### 14. `LoadingView.swift`
+## 🛠 Утилиты и прогресс
 
-**Назначение:** Полноэкранный оверлей с индикатором загрузки.
+### `ProgressBar.swift`
+**Назначение:** Прогресс-бар для чтения или загрузки.
 **Использование:**
+- Прогресс чтения в `ArticleDetailView`; индикаторы загрузки.
 
-* `ArticleDetailView` при экспорте PDF.
-* `SettingsView` при очистке истории.
-* Сетевые запросы.
+### `ReadingProgressHelper.swift`
+**Назначение:** Утилита для прогресса чтения (цвета, статусы, view).
+**Использование:**
+- `ReadingProgressBar`, `CircularReadingProgress`, `ArticleDetailView`.
+
+### `PDFThumbnailGenerator.swift`
+**Назначение:** Генерация превью (thumbnails) для PDF-документов.
+**Использование:**
+- `PDFLibraryView` (превью карточек, shimmer-fallback).
+
+### `NSWindow+SwiftUI.swift`
+**Назначение:** Мост для работы со `NSWindow` в SwiftUI (macOS-таргет / превью).
+**Использование:**
+- macOS CMS / превью-окна (не в основном iOS-флоу).
 
 ---
 
-### 15. `Accessibility+Extensions.swift`
+## ♿️ Доступность
 
-**Назначение:** Утилиты для VoiceOver (доступность).
+### `Accessibility+Extensions.swift`
+**Назначение:** Утилиты для VoiceOver (labels, traits, hints).
 **Использование:**
-
-* Кнопки в `FavoritesView` и `SettingsView`.
-* Изображения в `ArticleDetailView`.
-* Улучшение UX для пользователей с особыми потребностями.
+- Кнопки в `FavoritesView`, `SettingsView`; изображения в `ArticleDetailView`.
+- Поддержка Dynamic Type и Reduce Motion.
 
 ---
 
 ## 🎯 Итоговое покрытие
 
-* 🎨 Визуальный стиль: `Theme`, `CardStyle`, `CardImageStyle`, `RoundedCorner`.
-* ⚡️ Анимации и интерактивность: `Animations`, `ScaleOnTap`, `ShakeEffect`, `ShimmerEffect`.
-* 📐 Адаптивность: `CardSize`, `Environment+ScreenSize`.
-* ⏱ UX-улучшения: `ProgressBar`, `ReadingTimeCalculator`, `LoadingView`.
-* ♿️ Доступность: `Accessibility+Extensions`.
+- 🎨 Дизайн-система: `DS`, `CardContainerStyle`, `Theme`, `Color+Hex`, `RoundedCorner`.
+- ⚡️ Анимации: `Animations`, `ScaleOnTap`, `ShakeEffect`, `ShimmerEffect`.
+- 📐 Адаптивность: `CardSize`, `Environment+ScreenSize`.
+- 🛠 Утилиты: `ProgressBar`, `ReadingProgressHelper`, `PDFThumbnailGenerator`, `NSWindow+SwiftUI`.
+- ♿️ Доступность: `Accessibility+Extensions`.
 
 ---
 
 ## 🛠 Рекомендации на будущее
 
-* Использовать **ShimmerEffect** везде, где возможна задержка загрузки.
-* Добавить **ShakeEffect** для обратной связи при ошибках.
-* Сделать **ScaleOnTap** дефолтным модификатором для всех кнопок.
-* Применять **LoadingView** для всех долгих операций (экспорт, сетевые запросы).
-* Активно использовать **Accessibility+Extensions** — Apple любит проекты с доступностью.
+- Использовать **DS-токены** вместо «магических чисел» во всех новых компонентах.
+- Применять **`cardContainer`** как единственный источник стиля карточек.
+- Использовать **`ShimmerEffect`** везде, где возможна задержка загрузки.
+- Добавлять **`ShakeEffect`** для обратной связи при ошибках.
+- Делать **`ScaleOnTap`** / `.cardPressFeedback()` дефолтным для интерактивных элементов.
+- Активно использовать **`Accessibility+Extensions`** — VoiceOver, Dynamic Type, Reduce Motion, контрастность.

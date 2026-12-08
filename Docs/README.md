@@ -1,16 +1,18 @@
-1. НОВЫЙ README.md
-# 🇩🇪 InGermany - iOS Справочник для экспатов
+
+```markdown
+# 🇩🇪 InGermany — iOS Справочник для экспатов
 
 <div align="center">
 
-![Swift](https://img.shields.io/badge/Swift-5.9-F05138.svg)
+![Swift](https://img.shields.io/badge/Swift-6.0-F05138.svg)
 ![Platform](https://img.shields.io/badge/iOS-17+-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.17.0-orange.svg)
+![Architecture](https://img.shields.io/badge/architecture-MVVM%20%2B%20DI%20%2B%20Structured%20Concurrency-orange.svg)
+![Tests](https://img.shields.io/badge/tests-300%2B%20%7C%20TSAN%20clean-brightgreen.svg)
 
 **Мультиязычное iOS-приложение для жизни в Германии**
 
-[Скриншоты](#скриншоты) • [Функции](#функции) • [Установка](#установка) • [Разработка](#разработка)
+[Скриншоты](#скриншоты) • [Функции](#функции) • [Архитектура](#архитектура) • [Установка](#установка)
 
 </div>
 
@@ -23,20 +25,20 @@ InGermany — это всесторонний справочник для экс
 **Основные цели:**
 - Помощь в адаптации через структурированный контент
 - Поддержка 7 языков (RU, EN, DE, TJ, FA, AR, UK)
-- Офлайн-доступ ко всей информации
-- Персонализированный опыт (избранное, история, прогресс)
+- Офлайн-доступ ко всей информации (offline-first)
+- Персонализированный опыт (избранное, история, прогресс чтения, статистика)
 
 ---
 
 ## ✨ Функции
 
 ### 📖 Контент
-- 13+ подробных статей по категориям (Финансы, Учёба, Жизнь)
+- 17+ подробных статей по категориям (Ведомства, Документы, Чеклисты, Виза, Досуг, Ресурсы и др.)
 - Структурированный контент с изображениями и PDF
-- Регулярные обновления и новые материалы
+- Markdown-разметка в статьях
 
 ### 🌍 Мультиязычность
-- Поддержка 7 языков с полной локализацией
+- Поддержка 7 языков через Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`)
 - Автоматическое определение языка устройства
 - Ручной выбор языка в настройках
 
@@ -48,22 +50,22 @@ InGermany — это всесторонний справочник для экс
 
 ### 🗺️ Инструменты
 - **Карта** — полезные локации в Германии
-- **PDF библиотека** — важные документы
+- **PDF библиотека** — важные документы с превью
 - **Случайная статья** — открывайте новое
 
 ### ⚙️ Настройки
 - Тёмная/светлая тема
-- Размер текста (80%-150%)
-- Стиль карточек
+- Размер текста (80%–150%)
 - Относительные даты
 - Сброс статистики
+- Debug-раздел (только для DEBUG-сборок)
 
 ---
 
 ## 📸 Скриншоты
 
-| Главная | Статьи | Поиск | Карта |
-|---------|--------|-------|-------|
+| Главная | Категории | Поиск | Карта |
+|---------|-----------|-------|-------|
 | ![Home](Docs/screenshots/home.png) | ![Categories](Docs/screenshots/categoriesView.png) | ![Search](Docs/screenshots/SearchView.png) | ![Map](Docs/screenshots/map.png) |
 
 | Настройки | PDF | Детали | Избранное |
@@ -74,14 +76,16 @@ InGermany — это всесторонний справочник для экс
 
 ## 🛠️ Технологии
 
-- **Язык:** Swift 5.9+
+- **Язык:** Swift 6 (Swift 6 Ready, полная MainActor-изоляция там, где требуется)
 - **Платформа:** iOS 17.0+
-- **Архитектура:** MVVM + Repository Pattern + Dependency Injection
-- **DI:** AppContainer (Single Source of Truth)
-- **Состояние настроек:** SettingsManager (ObservableObject)
-- **Хранение:** UserDefaults (@AppStorage), File System, Bundle
-- **Тестирование:** XCTest (unit tests, in progress)
-- **Локализация:** Xcode String Catalogs
+- **Архитектура:** MVVM + Repository + Dependency Injection (Composition Root)
+- **DI:** `AppContainer` — единственный composition root, без `.shared` в production-графе
+- **Concurrency:** Structured concurrency (async/await, Task, withTaskGroup); `Task.detached` запрещён; actor-isolated `DataService` и `CacheService`
+- **Сеть:** `NetworkService` с retry/backoff, cancellation-aware, strict in-flight deduplication
+- **Хранение:** UserDefaults (`@AppStorage`), File System, Bundle, `DefaultsStore` (async variants)
+- **Локализация:** Xcode String Catalogs (`Localizable.xcstrings`) + `String(localized:)`
+- **Тестирование:** XCTest — 300+ unit-тестов, Thread Sanitizer (TSAN) clean под stress-нагрузкой
+- **Observability:** DI-based `NetworkMetricsCollecting`, DEBUG-only overlay (Phase 1)
 
 ---
 
@@ -101,120 +105,128 @@ open InGermany.xcodeproj
 
 # 3. Выберите схему 'InGermany'
 # 4. Запустите на симуляторе или устройстве
-Требования:
+```
 
-Xcode 15.0+
+**Требования:**
+- Xcode 16.0+
+- iOS 17.0+
+- macOS 14.0+ (для разработки)
 
-iOS 17.0+
+---
 
-macOS 14.0+ (для разработки)
+## 🏗️ Архитектура
 
-🏗️ Архитектура
 Приложение построено на современных архитектурных принципах:
 
-text
-📁 Core/           # Точка входа и DI-контейнер (AppContainer)
-📁 Managers/       # Observable state (Settings, Favorites, Rating, Stats)
-📁 Models/         # Модели данных (Article, Category, Location)
-📁 ViewModels/     # Бизнес-логика экранов
-📁 Views/          # SwiftUI экраны и компоненты
-📁 Services/       # Сервисы (Localization, Network, Cache)
-📁 Managers/       # Observable state (Settings, Favorites, Rating, Stats)
-📁 Protocols/      # Интерфейсы для DI и тестирования
-📁 UIUtils/        # Утилиты UI (стили, анимации)
+```
+📁 Core/           # Точка входа, AppContainer, Observability, LocalizationSettings
+📁 Managers/       # Observable state (Settings, Favorites, Rating, ReadingStats, TextSize)
+📁 Models/         # Модели данных (Article, Category, Location, ReadingStats, ...)
+📁 ViewModels/     # Бизнес-логика экранов (MVVM)
+📁 Views/          # SwiftUI экраны, секции и компоненты
+📁 Services/       # DataService (actor), NetworkService, CacheService, DefaultsStore
+📁 Protocols/      # Контракты для DI и тестирования
+📁 Repositories/   # ArticlesRepositoryImpl, CategoriesRepositoryImpl
+📁 UIUtils/        # Design System (DS), стили, анимации, accessibility
+📁 Formatters/     # Форматирование дат и времени чтения
+📁 Resources/      # JSON-данные, PDF, локализованные изображения
+📁 Packages/       # SharedKit / ArticleKit (legacy/experimental)
 📁 Docs/           # Документация
+```
 
+**Ключевые принципы:**
+- `AppContainer` — единственный composition root. Никаких `.shared` в production-графе.
+- Явная инъекция зависимостей через инициализаторы; ViewModels зависят только от протоколов.
+- Чёткое разделение слоёв: Presentation → Domain (Protocols) → Data (Concrete).
+- Structured concurrency: никаких `Task.detached`, никаких пустых `catch {}`.
+- Offline-first: Bundle → File Cache → Network (async refresh).
+- Тестируемость by construction: каждый тест собирает зависимости явно.
 
-Ключевые принципы:
-
-AppContainer отвечает только за DI и фабрики, а не за хранение состояния UI.
-
-SOLID и Clean Architecture
-
-Dependency Injection через AppContainer
-
-Offline-first стратегия
-
-Полное покрытие тестами
-
+**Полная спецификация:** [`Docs/ARCHITECTURE.md`](Docs/ARCHITECTURE.md) (v2.3).  
+**AI-контекст:** [`Docs/AI_CONTEXT.md`](Docs/AI_CONTEXT.md).  
+**Граф зависимостей:** [`Docs/DI_GRAPH.md`](Docs/DI_GRAPH.md).
 
 ### ⚙️ Настройки
-Все пользовательские настройки управляются через SettingsManager
-(единый источник истины для темы, языка и отображения).
+Все пользовательские настройки управляются через `SettingsManager` (единый источник истины для темы, языка и отображения). Локализация — через Apple Native Localization.
 
+---
 
-📚 Документация
-Для разработчиков:
-Техническая документация (AI_CONTEXT.md) — актуальное описание архитектуры и DI
+## 🧪 Тестирование
 
+- **Unit-тесты:** 300+ (Models, ViewModels, Managers, Services, Helpers).
+- **Concurrency:** TSAN clean под stress-нагрузкой; детерминированные тесты на retry/backoff/dedupe/cancellation.
+- **Test Plans:** `.xctestplan` с TSAN-диагностикой.
 
-CHANGELOG - история изменений
+---
 
-Roadmap редактора - план развития CMS
+## 📚 Документация
 
-Архитектурные решения - анализ архитектуры
+- [`Docs/ARCHITECTURE.md`](Docs/ARCHITECTURE.md) — единственный источник правды по архитектуре (v2.3)
+- [`Docs/AI_CONTEXT.md`](Docs/AI_CONTEXT.md) — актуальный AI-контекст
+- [`Docs/DI_GRAPH.md`](Docs/DI_GRAPH.md) — граф зависимостей и concurrency-модель
+- [`Docs/CHANGELOG.md`](Docs/CHANGELOG.md) — история изменений
+- [`Docs/next_steps.md`](Docs/next_steps.md) — roadmap
+- [`Docs/UIUTILS_GUIDE.md`](Docs/UIUTILS_GUIDE.md) — гид по UIUtils
+- [`Docs/CLEAN_CODE_CHECKLIST.md`](Docs/CLEAN_CODE_CHECKLIST.md) — чеклист качества
+- [`Docs/ARTICLE_EDITOR_ROADMAP.md`](Docs/ARTICLE_EDITOR_ROADMAP.md) — roadmap редактора
+- [`Docs/_archive/`](Docs/_archive/) — исторические документы
 
-Для пользователей:
-Руководство пользователя (в разработке)
+---
 
-FAQ (в разработке)
+## 🎯 Roadmap
 
-🎯 Roadmap
-В разработке:
-Улучшение Article Editor / Mini-CMS
+Актуальный план: [`Docs/next_steps.md`](Docs/next_steps.md).
 
-Расширение библиотеки статей
+**Ближайшие шаги:**
+- F5 Phase 2: latency & duration metrics
+- F6: performance profiling
+- UI-тесты и snapshot-тесты
+- SwiftData/CoreData для избранного и истории
+- CI/CD (GitHub Actions)
 
-Интеграция с бэкендом
+---
 
-Планируется:
-Push-уведомления о новых статьях
+## 🤝 Участие в разработке
 
-Социальные функции (комментарии, обсуждения)
-
-Расширенная аналитика
-
-Веб-версия приложения
-
-🤝 Участие в разработке
 Мы приветствуем contributions!
 
-Форкните репозиторий
+1. Форкните репозиторий
+2. Создайте ветку для вашей фичи (`feature/amazing-feature`)
+3. Делайте коммиты с Conventional Commits
+4. Откройте Pull Request
 
-Создайте ветку для вашей фичи (feature/amazing-feature)
+Стиль кода: SwiftLint.
 
-Сделайте коммиты с Conventional Commits
+---
 
-Откройте Pull Request
+## 📄 Лицензия
 
-Стиль кода: Следуем SwiftLint правилам
+Этот проект лицензирован под MIT License — смотрите файл `LICENSE`.
 
-📄 Лицензия
-Этот проект лицензирован под MIT License - смотрите файл LICENSE.
+---
 
-👨‍💻 Автор
+## 👨‍💻 Автор
+
 Umed Sabzaev
 
-GitHub: @UmedTJK
+- GitHub: [@UmedTJK](https://github.com/UmedTJK)
+- LinkedIn: Umed Sabzaev
+- Email: umedsbz@gmail.com
 
-LinkedIn: Umed Sabzaev
+---
 
-Email: umedsbz@gmail.com
+## 🌟 Поддержка проекта
 
-🌟 Поддержка проекта
-Если проект вам полезен:
-
-⭐ Поставьте звезду на GitHub
-
-🐛 Сообщайте о багах через Issues
-
-💡 Предлагайте фичи через Discussions
-
-📢 Расскажите друзьям о приложении
+- ⭐ Поставьте звезду на GitHub
+- 🐛 Сообщайте о багах через Issues
+- 💡 Предлагайте фичи через Discussions
+- 📢 Расскажите друзьям о приложении
 
 <div align="center">
+
 Сделано с ❤️ для экспатов в Германии
 
-Последнее обновление: октябрь 2025
+</div>
+```
 
-</div> ```
+-
