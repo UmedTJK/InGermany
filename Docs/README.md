@@ -38,7 +38,7 @@ InGermany — это всесторонний справочник для экс
 - Markdown-разметка в статьях
 
 ### 🌍 Мультиязычность
-- Поддержка 7 языков через Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`)
+- Поддержка 7 языков через Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`) *(частично: `LocalizationManager` всё ещё в production, миграция в процессе)*
 - Автоматическое определение языка устройства
 - Ручной выбор языка в настройках
 

@@ -30,7 +30,7 @@
 ---
 
 ## 🔹 Локализация и UI
-- [+] Apple Native Localization: `String(localized:)` + `Localizable.xcstrings`
+- [+] Apple Native Localization: `String(localized:)` + `Localizable.xcstrings` *(частично — см. `ARCHITECTURE.md` v2.3 §13)*
 - [+] Все TabView заголовки локализованы
 - [+] Компоненты UI переиспользуемые (`ArticleCardView`, `FavoriteCard`, `RecentArticleCard`, `SectionHeader`, `TagChip`)
 - [+] Нет захардкоженного текста в UI
