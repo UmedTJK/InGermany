@@ -168,7 +168,7 @@ open InGermany.xcodeproj
 - [`Docs/next_steps.md`](Docs/next_steps.md) — roadmap
 - [`Docs/UIUTILS_GUIDE.md`](Docs/UIUTILS_GUIDE.md) — гид по UIUtils
 - [`Docs/CLEAN_CODE_CHECKLIST.md`](Docs/CLEAN_CODE_CHECKLIST.md) — чеклист качества
-- [`Docs/ARTICLE_EDITOR_ROADMAP.md`](Docs/ARTICLE_EDITOR_ROADMAP.md) — roadmap редактора
+- [`Docs/_archive/ARTICLE_EDITOR_ROADMAP.md`](Docs/_archive/ARTICLE_EDITOR_ROADMAP.md) — roadmap редактора (архив, заморожен)
 - [`Docs/_archive/`](Docs/_archive/) — исторические документы
 
 ---
