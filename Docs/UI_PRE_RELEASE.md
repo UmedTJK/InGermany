@@ -1,6 +1,6 @@
 # UI Pre-Release Plan (HIG) — InGermany
 
-Branch: `ui/visual-polish-v1`  
+Branch: historical (`ui/visual-polish-v1`); current work — `chore/docs-code-sync`  
 Scope: UI/UX + Visual + Content + Accessibility. Architecture (MVVM + DI/AppContainer) unchanged.
 
 ## Recent updates (this branch)
@@ -11,6 +11,8 @@ Scope: UI/UX + Visual + Content + Accessibility. Architecture (MVVM + DI/AppCont
 - ArticleKit: stable 16:9 image container (no layout jumps) + premium placeholder + subtle fade-in (Reduce Motion aware)
 - DS.Motion: minimal durations + canonical animations (easeOut/spring) for consistent feel
 - CardPress: migrated press animation to DS.Motion (Reduce Motion aware at call sites)
+
+- v0.3.1: Settings redesign (кастомные карточки `settingsCard`, `.segmented` язык, без `Form`); TabView → системный `.ultraThinMaterial` (см. `Core/ContentView.swift:138`)
 
 ## Rules of Work
 - ✅ Atomic changes: one improvement (or one file) → commit immediately
@@ -88,7 +90,7 @@ Scope: UI/UX + Visual + Content + Accessibility. Architecture (MVVM + DI/AppCont
 - [x] Categories: premium card rows + press feedback (DS insets + clear list background)
 - [x] ArticlesByCategory: premium card rows + premium empty state
 - [x] ArticlesByTag: premium card rows + press feedback
-- [x] Settings: restore native Form row feedback; toast uses CardContainer; Reduce Motion-aware animation
+- [x] Settings: v0.3.1 redesign — кастомные карточки `settingsCard`, `.segmented` выбор языка, без `Form`; toast uses CardContainer; Reduce Motion-aware animation
 - [x] Favorites: premium empty state (no favorites / no results) + card rows with press feedback
 - [x] Search: premium no-results empty state + card rows with press feedback
 
@@ -130,7 +132,7 @@ Scope: UI/UX + Visual + Content + Accessibility. Architecture (MVVM + DI/AppCont
 ## Step D — Execution Plan (next)
 
 ### D1 Remove legacy UI debt
-- [ ] Delete/deprecate legacy card style APIs: `Theme.sectionCardStyle`, `applyCardStyle`, `cardStyle/lightCardStyle` (keep only `cardContainer`)
+- [x] Delete/deprecate legacy card style APIs: `Theme.sectionCardStyle`, `applyCardStyle`, `cardStyle/lightCardStyle` — **0 вызовов** в `*.swift` (grep 2026-12-08); файлы `UIUtils/CardStyle.swift` / `UIUtils/Theme.swift` — проверить на мёртвый код (отдельная задача)
 - [ ] Remove remaining magic numbers (search via `padding(`, `cornerRadius(`, `spacing:`) where DS tokens exist
 
 ### D2 Accessibility audit
