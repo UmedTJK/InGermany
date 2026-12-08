@@ -1,5 +1,9 @@
 # InGermany — Technical Audit & Fix Plan (2026-02-21)
 
+> **ARCHIVED (2026-12-08):** Устаревший технический план. Актуальная архитектура — `Docs/ARCHITECTURE.md` v2.3.
+> Устаревшие факты в этом файле: `Views/NetworkMetricsDebugView.swift` отсутствует (строка 31: «✅ added», строка 297: ссылка);
+> путь `Services/NetworkService.swift` — фактически `Services/Network/NetworkService.swift` (строки 238, 297).
+
 Scope: Read-only audit of Composition Root + Data layer + Home screen.
 Files reviewed:
 - Core: InGermanyApp.swift, ContentView.swift, AppContainer.swift, View+AppEnvironment.swift

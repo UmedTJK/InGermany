@@ -4,13 +4,20 @@
 - MVVM + DI через AppContainer  
 - SOLID, чистая архитектура  
 - Doc-комментарии ко всему публичному API  
-- Локализация (RU/EN/TJ + дополнительные языки)  
+- Локализация: 7 языков (RU/EN/DE/TJ/FA/AR/UK); Apple Native — **частично**, миграция в процессе (основной путь — legacy `LocalizationManager`)  
 - Темная тема, избранное, поиск, фильтры  
 - Работа с JSON, статические данные  
 - UI-компоненты и секции вынесены в отдельные модули  
 - GitHub workflow: feature-ветки, changelog, теги релизов  
-- Полный DI-рефакторинг (удалены singletons, чистый Composition Root, DI-pure тесты)
+- Полный DI-рефакторинг (legacy `.shared` не в DI-графе: `ReadingHistoryManager`, `DefaultCategoriesRepository`; чистый Composition Root, DI-pure тесты)
 
+
+## ✅ Реализовано после 2026-02-22
+- v0.3.1: Apple Native Localization — **частичный** переход (`String(localized:)` — 3 вхождения; `LocalizationManager` не удалён)
+- v0.3.1: Settings redesign (кастомные карточки `settingsCard`, `.segmented` выбор языка, без `Form`)
+- v0.3.1: TabView → системный `TabView` с `.ultraThinMaterial`
+- v0.3.1: 14 категорий, 17 статей (контент)
+- v0.3.0-f4: F4 Concurrency Stabilization + F5 Phase 1 Observability (DI metrics, DEBUG snapshot)
 
 ## 🎯 Следующая цель – Middle showcase
 
@@ -20,7 +27,7 @@
 - [x] Dependency Injection через протоколы и мок-реализации (полный отказ от .shared)  
 - [x] Асинхронный DataService (`async/await`) + обработка ошибок  
 - [x] Strict in-flight deduplication + cancellation-safe retry (F4 stabilization, actors + structured concurrency)  
-- [x] Observability foundation (F5 Phase 1): DI-based metrics, DEBUG snapshot logging, Debug overlay)
+- [x] Observability foundation (F5 Phase 1): DI-based metrics, DEBUG snapshot logging; Debug overlay — ⚠️ missing (`Views/NetworkMetricsDebugView.swift` отсутствует, см. `DI_GRAPH.md`)
 
 ### Работа с данными
 - [ ] SwiftData/CoreData для избранного и истории  
@@ -28,7 +35,7 @@
 - [ ] ArticlesRepository с реальным API (например, GitHub Pages)  
 
 ### UI/UX
-- [ ] Accessibility (VoiceOver, Dynamic Type, контрастность)  
+- [x] Accessibility (VoiceOver, Dynamic Type, контрастность) — UI pass выполнен (см. `UI_PRE_RELEASE.md`); финальный аудит — `[ ]`  
 - [ ] Snapshot-тесты для UI  
 - [ ] Кастомные интерактивные переходы  
 - [ ] Соответствие Apple Human Interface Guidelines  

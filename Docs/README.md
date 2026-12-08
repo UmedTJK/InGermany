@@ -38,7 +38,7 @@ InGermany — это всесторонний справочник для экс
 - Markdown-разметка в статьях
 
 ### 🌍 Мультиязычность
-- Поддержка 7 языков через Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`)
+- Поддержка 7 языков через Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`) *(частично: `LocalizationManager` всё ещё в production, миграция в процессе)*
 - Автоматическое определение языка устройства
 - Ручной выбор языка в настройках
 
@@ -168,7 +168,7 @@ open InGermany.xcodeproj
 - [`Docs/next_steps.md`](Docs/next_steps.md) — roadmap
 - [`Docs/UIUTILS_GUIDE.md`](Docs/UIUTILS_GUIDE.md) — гид по UIUtils
 - [`Docs/CLEAN_CODE_CHECKLIST.md`](Docs/CLEAN_CODE_CHECKLIST.md) — чеклист качества
-- [`Docs/ARTICLE_EDITOR_ROADMAP.md`](Docs/ARTICLE_EDITOR_ROADMAP.md) — roadmap редактора
+- [`Docs/_archive/ARTICLE_EDITOR_ROADMAP.md`](Docs/_archive/ARTICLE_EDITOR_ROADMAP.md) — roadmap редактора (архив, заморожен)
 - [`Docs/_archive/`](Docs/_archive/) — исторические документы
 
 ---

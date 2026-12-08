@@ -1,4 +1,6 @@
 .
+├── .gitignore
+├── .swiftlint.yml
 ├── Adapters
 │   └── SharedCore
 │       └── ArticlesProviderAdapter.swift
@@ -16,12 +18,12 @@
 │   │   ├── AI_CONTEXT_20251006.md
 │   │   ├── ARCHITECTURE_ISSUES_old.md
 │   │   ├── ARCHITECTURE_ISSUES.md
+│   │   ├── ARTICLE_EDITOR_ROADMAP.md
+│   │   ├── AUDIT_2026-02-21_TECHNICAL_PLAN.md
 │   │   ├── di_refactoring_progress.md
 │   │   └── git_snapshot.md
 │   ├── AI_CONTEXT.md
 │   ├── ARCHITECTURE.md
-│   ├── ARTICLE_EDITOR_ROADMAP.md
-│   ├── AUDIT_2026-02-21_TECHNICAL_PLAN.md
 │   ├── CHANGELOG.md
 │   ├── CLEAN_CODE_CHECKLIST.md
 │   ├── DI_GRAPH.md
@@ -46,6 +48,7 @@
 │   ├── UI_PRE_RELEASE.md
 │   └── UIUTILS_GUIDE.md
 ├── Formatters
+│   ├── .gitkeep
 │   ├── ArticleFormatter.swift
 │   ├── DateFormattingService.swift
 │   └── ReadingTimeCalculator.swift
@@ -64,13 +67,10 @@
 │   ├── project.pbxproj
 │   ├── project.xcworkspace
 │   │   ├── contents.xcworkspacedata
-│   │   ├── xcshareddata
-│   │   └── xcuserdata
+│   │   └── xcshareddata
 │   ├── remove-xcstrings.patch
-│   ├── xcshareddata
-│   │   └── xcschemes
-│   └── xcuserdata
-│       └── sumtjk.xcuserdatad
+│   └── xcshareddata
+│       └── xcschemes
 ├── InGermanyTests
 │   ├── Editor
 │   │   ├── ArticleEditorImportExportTests.swift
@@ -96,13 +96,6 @@
 │       ├── Models
 │       ├── Services
 │       └── ViewModels
-├── iterm
-│   ├── dracula-pro.png
-│   ├── Dracula.itermcolors
-│   ├── INSTALL.md
-│   ├── LICENSE
-│   ├── README.md
-│   └── screenshot.png
 ├── Managers
 │   ├── FavoritesManager.swift
 │   ├── RatingManager.swift
@@ -127,10 +120,13 @@
 │   └── ReadingStats.swift
 ├── Packages
 │   ├── ArticleKit
+│   │   ├── .swiftpm
 │   │   ├── Package.swift
 │   │   ├── Sources
 │   │   └── Tests
 │   └── SharedKit
+│       ├── .gitignore
+│       ├── .swiftpm
 │       ├── Package.swift
 │       ├── Sources
 │       └── Tests
@@ -191,7 +187,6 @@
 │   ├── release_v2.sh
 │   ├── release_v3.sh
 │   ├── release_v4.sh
-│   ├── release_v4.sh.save
 │   ├── release_v5.sh
 │   ├── release_v6.sh
 │   ├── release_v7.sh
@@ -211,6 +206,9 @@
 │   ├── ShareService.swift
 │   └── TextAnalysisService.swift
 ├── SharedCore
+│   ├── .gitignore
+│   ├── .swiftpm
+│   │   └── xcode
 │   ├── Package.swift
 │   └── Sources
 │       └── SharedCore
@@ -239,7 +237,6 @@
 │   ├── ShakeEffect.swift
 │   ├── ShimmerEffect.swift
 │   └── Theme.swift
-├── Untitled.swift
 ├── ViewModels
 │   ├── AboutViewModel.swift
 │   ├── ArticleCompactCardViewModel.swift
@@ -292,4 +289,4 @@
     │   └── UsefulToolsSection.swift
     └── SettingsView.swift
 
-78 directories, 215 files
+78 directories, 212 files

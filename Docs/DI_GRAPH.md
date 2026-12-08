@@ -22,7 +22,7 @@ NetworkService   CacheService (actor)
 
 - `NetworkService` now supports retry/backoff + cancellation semantics (✅).
 - `NetworkService` now has strict in-flight deduplication for network loads (✅).
-- `NetworkService` is instrumented via DI-based metrics + DEBUG overlay (✅).
+- `NetworkService` is instrumented via DI-based metrics (✅) — see `NetworkService.swift:361,376,418`; DEBUG overlay (`Views/NetworkMetricsDebugView.swift`) **missing** (⚠️, see `ARCHITECTURE.md` v2.3).
 - Remaining risk: verify ViewModels are not globally `@MainActor` when doing async I/O (audit during F5/F6).
 - Remaining risk: ensure no silent `catch {}` blocks remain in refresh helpers across the codebase.
 
@@ -71,7 +71,7 @@ NetworkService   CacheService (actor)
 - Configurable timeout and injectable `URLSession` for tests.
 - Retry/backoff with cancellation semantics.
 - Strict in-flight deduplication for network loads.
-- DI-based metrics instrumentation (DEBUG overlay supported).
+- DI-based metrics instrumentation: ✅ (metrics counters wired via DI); DEBUG overlay: ⚠️ missing (`Views/NetworkMetricsDebugView.swift` not found).
 
 ### CacheService
 - Actor-based TTL memory cache.
