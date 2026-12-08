@@ -18,12 +18,12 @@
 │   │   ├── AI_CONTEXT_20251006.md
 │   │   ├── ARCHITECTURE_ISSUES_old.md
 │   │   ├── ARCHITECTURE_ISSUES.md
+│   │   ├── ARTICLE_EDITOR_ROADMAP.md
 │   │   ├── AUDIT_2026-02-21_TECHNICAL_PLAN.md
 │   │   ├── di_refactoring_progress.md
 │   │   └── git_snapshot.md
 │   ├── AI_CONTEXT.md
 │   ├── ARCHITECTURE.md
-│   ├── ARTICLE_EDITOR_ROADMAP.md
 │   ├── CHANGELOG.md
 │   ├── CLEAN_CODE_CHECKLIST.md
 │   ├── DI_GRAPH.md
