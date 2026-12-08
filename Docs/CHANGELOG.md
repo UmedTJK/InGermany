@@ -79,6 +79,12 @@
 - Удалён `t()` метод из `HomeView`
 - Удалён мусорный ключ `ююююю` из `Localizable.xcstrings`
 
+### Notes
+- **Note (2026-12-08):** Утверждения выше о «полном переходе» и «удалении `LocalizationManager` из UI слоя» **не соответствуют фактическому состоянию кода**. По результатам сверки `Docs/` с кодом:
+  - `String(localized:)` — **3 вхождения**: `Views/SettingsView.swift:194`, `Views/ArticleDetailView.swift:75,82`.
+  - `LocalizationManager` **не удалён** и активно используется: `@EnvironmentObject` в 10 View, в 7 ViewModel; создаётся в `AppContainer.swift:87`, `HomeViewModel.swift:60`, `ReadingStatsManager.swift:28`.
+  - Фактический статус: **частичный переход**; основной путь локализации — legacy `LocalizationManager`; миграция на Apple Native Localization **не завершена**. Новый код — только через `String(localized:)` + `Localizable.xcstrings`.
+
 ---
 
 ## [v0.3.0-f4-stabilization] – 2026-02-22
