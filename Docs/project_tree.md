@@ -222,7 +222,6 @@
 │   ├── Animations.swift
 │   ├── CardImageStyle.swift
 │   ├── CardSize.swift
-│   ├── CardStyle.swift
 │   ├── Color+Hex.swift
 │   ├── DesignSystem
 │   │   ├── CardContainerStyle.swift
@@ -235,8 +234,7 @@
 │   ├── RoundedCorner.swift
 │   ├── ScaleOnTap.swift
 │   ├── ShakeEffect.swift
-│   ├── ShimmerEffect.swift
-│   └── Theme.swift
+│   └── ShimmerEffect.swift
 ├── ViewModels
 │   ├── AboutViewModel.swift
 │   ├── ArticleCompactCardViewModel.swift
@@ -289,4 +287,4 @@
     │   └── UsefulToolsSection.swift
     └── SettingsView.swift
 
-78 directories, 212 files
+78 directories, 210 files
