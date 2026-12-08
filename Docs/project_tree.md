@@ -226,7 +226,6 @@
 │   ├── CardSize.swift
 │   ├── CardStyle.swift
 │   ├── Color+Hex.swift
-│   ├── CustomTabBarView.swift
 │   ├── DesignSystem
 │   │   ├── CardContainerStyle.swift
 │   │   └── DS.swift
@@ -293,4 +292,4 @@
     │   └── UsefulToolsSection.swift
     └── SettingsView.swift
 
-77 directories, 217 files
+77 directories, 216 files

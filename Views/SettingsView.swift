@@ -30,146 +30,187 @@ struct SettingsView: View {
     // MARK: - Body
     var body: some View {
         NavigationStack {
-            List {
-                // MARK: - App Header
-                Section {
-                    HStack(spacing: DS.Spacing.m) {
-                        Image("LogoLight")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 40, height: 40)
-                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card))
-                            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+            ZStack {
+                // Фон
+                Color(UIColor.systemGroupedBackground)
+                    .ignoresSafeArea()
+                
+                GeometryReader { geometry in
+                    ScrollView {
+                        VStack(spacing: DS.Spacing.l) {
+                            
+                            // Отступ сверху
+                            Spacer(minLength: 80)
+                                .frame(maxWidth: .infinity)
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("app.name")
-                                .font(.title3)
-                                .fontWeight(.semibold)
-                            Text("settings.app_version")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            // MARK: - Language
+                            settingsCard {
+                                VStack(spacing: 0) {
+                                    Picker(
+                                        "settings.language.picker",
+                                        selection: Binding<String>(
+                                            get: { localizationSettings.language },
+                                            set: { localizationSettings.setLanguage($0) }
+                                        )
+                                    ) {
+                                        Text("🇷🇺 Русский").tag("ru")
+                                        Text("🇬🇧 English").tag("en")
+                                        Text("🇹🇯 Тоҷикӣ").tag("tg")
+                                    }
+                                    .pickerStyle(.segmented)
+                                    .tint(.blue)
+                                    .labelsHidden()
+                                }
+                            }
+
+                            // MARK: - Appearance
+                            settingsCard {
+                                Toggle(isOn: $viewModel.isDarkMode) {
+                                    HStack(spacing: DS.Spacing.m) {
+                                        Image(systemName: viewModel.isDarkMode ? "moon.fill" : "sun.max.fill")
+                                            .foregroundStyle(viewModel.isDarkMode ? .yellow : .orange)
+                                            .frame(width: 24)
+                                        Text("settings.appearance.dark_mode")
+                                    }
+                                }
+                                .tint(.blue)
+                                .accessibilityLabel(Text("settings.appearance.dark_mode.a11y"))
+                            }
+
+                            // MARK: - Date Format
+                            settingsCard {
+                                Toggle(isOn: $viewModel.relativeDates) {
+                                    HStack(spacing: DS.Spacing.m) {
+                                        Image(systemName: "calendar")
+                                            .foregroundStyle(.blue)
+                                            .frame(width: 24)
+                                        Text("settings.date_format.relative_dates")
+                                    }
+                                }
+                                .tint(.blue)
+                                .accessibilityLabel(Text("settings.date_format.relative_dates.a11y"))
+                            }
+
+                            // MARK: - Statistics
+                            settingsCard {
+                                HStack(spacing: DS.Spacing.m) {
+                                    Image(systemName: "chart.bar")
+                                        .foregroundStyle(.purple)
+                                        .frame(width: 24)
+                                    Text("Статистика чтения временно отключена")
+                                        .foregroundStyle(.secondary)
+                                    Spacer()
+                                    Image(systemName: "lock.fill")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+
+                            // MARK: - About
+                            settingsCard {
+                                NavigationLink(destination: AboutView(viewModel: makeAboutViewModel())) {
+                                    HStack(spacing: DS.Spacing.m) {
+                                        Image(systemName: "info.circle")
+                                            .foregroundStyle(.blue)
+                                            .frame(width: 24)
+                                        Text("tab.about")
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary.opacity(0.5))
+                                    }
+                                    .contentShape(Rectangle())
+                                }
+                                .tint(.primary)
+                            }
+                            
+                            // 👇 ДОБАВЛЕННЫЙ ОТСТУП МЕЖДУ ГРУППАМИ
+                            Spacer(minLength: DS.Spacing.m)
+
+                            // MARK: - Support
+                            settingsCard {
+                                VStack(spacing: 0) {
+                                    NavigationLink(destination: FAQView()) {
+                                        HStack(spacing: DS.Spacing.m) {
+                                            Image(systemName: "list.bullet.rectangle.portrait")
+                                                .foregroundStyle(.blue)
+                                                .frame(width: 24)
+                                            Text("Частые вопросы")
+                                            Spacer()
+                                            Image(systemName: "chevron.right")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary.opacity(0.5))
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .tint(.primary)
+                                    .padding(.bottom, DS.Spacing.m)
+
+                                    Divider()
+                                        .padding(.vertical, DS.Spacing.s)
+
+                                    Link(destination: URL(string: "mailto:support@ingermany.com?subject=Вопрос%20по%20приложению")!) {
+                                        HStack(spacing: DS.Spacing.m) {
+                                            Image(systemName: "envelope")
+                                                .foregroundStyle(.blue)
+                                                .frame(width: 24)
+                                            Text("Написать в поддержку")
+                                            Spacer()
+                                            Image(systemName: "arrow.up.right.square")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary.opacity(0.5))
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .tint(.primary)
+                                }
+                            }
+
+                            // MARK: - Footer
+                            VStack(spacing: 4) {
+                                Text("Made with ❤️ in Germany")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text("© 2026 InGermany")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary.opacity(0.6))
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, DS.Spacing.m)
+                            .padding(.bottom, DS.Spacing.l)
+                            
+                            // Отступ снизу, чтобы не прилипало к TabBar
+                            Spacer(minLength: 60)
                         }
-                        Spacer()
+                        .padding(.horizontal, DS.Spacing.contentInset)
+                        .frame(minHeight: geometry.size.height)
                     }
-                    .padding(.vertical, DS.Spacing.xs)
-                    .listRowBackground(Color.clear)
+                    .scrollIndicators(.hidden)
                 }
-
-                // MARK: - Language
-                Section {
-                    Picker(
-                        "settings.language.picker",
-                        selection: Binding<String>(
-                            get: { localizationSettings.language },
-                            set: { localizationSettings.setLanguage($0) }
-                        )
-                    ) {
-                        Label("🇷🇺 Русский", systemImage: "globe").tag("ru")
-                        Label("🇬🇧 English", systemImage: "globe").tag("en")
-                        Label("🇹🇯 Тоҷикӣ", systemImage: "globe").tag("tg")
-                    }
-                    .pickerStyle(.menu)
-                    .listRowBackground(DS.Color.secondarySurface.opacity(0.5))
-                } header: {
-                    Label("settings.language.section", systemImage: "globe")
-                }
-
-                // MARK: - Appearance
-                Section {
-                    Toggle(isOn: $viewModel.isDarkMode) {
-                        HStack(spacing: DS.Spacing.m) {
-                            Image(systemName: viewModel.isDarkMode ? "moon.fill" : "sun.max.fill")
-                                .foregroundStyle(viewModel.isDarkMode ? .yellow : .orange)
-                                .frame(width: 24)
-                            Text("settings.appearance.dark_mode")
-                        }
-                    }
-                    .accessibilityLabel(Text("settings.appearance.dark_mode.a11y"))
-                    .listRowBackground(DS.Color.secondarySurface.opacity(0.5))
-                } header: {
-                    Label("settings.appearance.section", systemImage: "paintbrush")
-                }
-
-                // MARK: - Date Format
-                Section {
-                    Toggle(isOn: $viewModel.relativeDates) {
-                        HStack(spacing: DS.Spacing.m) {
-                            Image(systemName: "calendar")
-                                .foregroundStyle(.blue)
-                                .frame(width: 24)
-                            Text("settings.date_format.relative_dates")
-                        }
-                    }
-                    .accessibilityLabel(Text("settings.date_format.relative_dates.a11y"))
-                    .listRowBackground(DS.Color.secondarySurface.opacity(0.5))
-                } header: {
-                    Label("settings.date_format.section", systemImage: "calendar")
-                }
-
-                // MARK: - Statistics
-                Section {
-                    HStack(spacing: DS.Spacing.m) {
-                        Image(systemName: "chart.bar")
-                            .foregroundStyle(.purple)
-                            .frame(width: 24)
-                        Text("settings.statistics.disabled")
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Image(systemName: "lock.fill")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .listRowBackground(DS.Color.secondarySurface.opacity(0.5))
-                } header: {
-                    Label("settings.statistics.section", systemImage: "chart.bar")
-                }
-
-                // MARK: - About
-                Section {
-                    NavigationLink(destination: AboutView(viewModel: makeAboutViewModel())) {
-                        HStack(spacing: DS.Spacing.m) {
-                            Image(systemName: "info.circle")
-                                .foregroundStyle(.blue)
-                                .frame(width: 24)
-                            Text("tab.about")
-                        }
-                    }
-                    .listRowBackground(DS.Color.secondarySurface.opacity(0.5))
-                } header: {
-                    Label("settings.about.section", systemImage: "info.circle")
-                }
-
-                // MARK: - Footer
-                Section {
-                    HStack {
-                        Spacer()
-                        VStack(spacing: 4) {
-                            Text("Made with ❤️ in Germany")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Text("© 2026 InGermany")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary.opacity(0.6))
-                        }
-                        Spacer()
-                    }
-                    .listRowBackground(Color.clear)
-                }
-            }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(DS.Color.background)
-            .navigationTitle("settings.title")
-            .navigationBarTitleDisplayMode(.large)
-            .overlay {
+                
+                // MARK: - Toast
                 if viewModel.isHistoryCleared {
                     HistoryClearedToast(
                         message: String(localized: "settings.history.cleared")
                     )
                 }
             }
+            .navigationTitle("Настройки")
+            .navigationBarTitleDisplayMode(.large)
             .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.8), value: viewModel.isHistoryCleared)
         }
+    }
+    
+    // MARK: - Helper Functions
+    @ViewBuilder
+    private func settingsCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 0) {
+            content()
+        }
+        .padding(DS.Spacing.m)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 2)
     }
 }
 
@@ -191,13 +232,24 @@ private struct HistoryClearedToast: View {
             }
             .padding(DS.Spacing.m)
             .padding(.horizontal, DS.Spacing.l)
-            .cardContainer(.standard(useMaterial: true))
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
             .padding(.horizontal, DS.Spacing.contentInset)
             .padding(.bottom, DS.Spacing.m)
-            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
         }
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: true)
+    }
+}
+
+// MARK: - FAQ View (Заглушка)
+struct FAQView: View {
+    var body: some View {
+        List {
+            Text("Здесь будет список частых вопросов")
+        }
+        .navigationTitle("Частые вопросы")
     }
 }
 

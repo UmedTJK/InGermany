@@ -1,4 +1,3 @@
-//
 //  ContentView.swift
 //  InGermany
 //
@@ -18,7 +17,7 @@ struct LazyView<Content: View>: View {
 
 struct ContentView: View {
 
-    // Factories injected from composition root (no AppContainer in UI layer)
+    // Factories injected from composition root
     let makeHomeViewModel: () -> HomeViewModel
     let makeCategoriesViewModel: () -> CategoriesViewModel
     let makeSearchViewModel: () -> SearchViewModel
@@ -33,8 +32,6 @@ struct ContentView: View {
     let dumpNetworkMetrics: @Sendable (_ reset: Bool) async -> String
 
     @EnvironmentObject var localizationManager: LocalizationManager
-
-    // ✅ Источник темы — SettingsManager
     @EnvironmentObject var settingsManager: SettingsManager
 
     @State private var selectedTab: Int = 0
@@ -72,90 +69,75 @@ struct ContentView: View {
         VStack {
             TabView(selection: $selectedTab) {
 
-            LazyView {
-                HomeView(
-                    viewModelFactory: makeHomeViewModel,
-                    makePDFLibraryViewModel: makePDFLibraryViewModel,
-                    makeDataService: makeDataService,
-                    makeArticleRowViewModel: makeArticleRowViewModel,
-                    makeArticleDetailViewModel: makeArticleDetailViewModel,
-                    makeArticleDetailView: makeArticleDetailView,
-                    localizationManager: localizationManager
-                )
-            }
-            .tabItem {
-                Label(
-                    "tab.home",
-                    systemImage: "house.fill"
-                )
-            }
-            .tag(0)
+                LazyView {
+                    HomeView(
+                        viewModelFactory: makeHomeViewModel,
+                        makePDFLibraryViewModel: makePDFLibraryViewModel,
+                        makeDataService: makeDataService,
+                        makeArticleRowViewModel: makeArticleRowViewModel,
+                        makeArticleDetailViewModel: makeArticleDetailViewModel,
+                        makeArticleDetailView: makeArticleDetailView,
+                        localizationManager: localizationManager,
+                        selectedTab: $selectedTab  // ✅ Передаём биндинг
+                    )
+                }
+                .tabItem {
+                    Label("tab.home", systemImage: "house.fill")
+                }
+                .tag(0)
 
-            LazyView {
-                CategoriesView(
-                    viewModel: makeCategoriesViewModel(),
-                    makeRowViewModel: makeArticleRowViewModel,
-                    makeDetailViewModel: makeArticleDetailViewModel
-                )
-            }
-            .tabItem {
-                Label(
-                    "tab.categories",
-                    systemImage: "square.grid.2x2"
-                )
-            }
-            .tag(1)
+                LazyView {
+                    CategoriesView(
+                        viewModel: makeCategoriesViewModel(),
+                        makeRowViewModel: makeArticleRowViewModel,
+                        makeDetailViewModel: makeArticleDetailViewModel
+                    )
+                }
+                .tabItem {
+                    Label("tab.categories", systemImage: "square.grid.2x2")
+                }
+                .tag(1)
 
-            LazyView {
-                SearchView(
-                    viewModel: makeSearchViewModel(),
-                    makeRowViewModel: makeArticleRowViewModel,
-                    makeDetailViewModel: makeArticleDetailViewModel
-                )
-            }
-            .tabItem {
-                Label(
-                    "tab.search",
-                    systemImage: "magnifyingglass"
-                )
-            }
-            .tag(2)
+                LazyView {
+                    SearchView(
+                        viewModel: makeSearchViewModel(),
+                        makeRowViewModel: makeArticleRowViewModel,
+                        makeDetailViewModel: makeArticleDetailViewModel
+                    )
+                }
+                .tabItem {
+                    Label("tab.search", systemImage: "magnifyingglass")
+                }
+                .tag(2)
 
-            LazyView {
-                FavoritesView(
-                    viewModel: makeFavoritesViewModel(),
-                    makeRowViewModel: makeArticleRowViewModel,
-                    makeDetailViewModel: makeArticleDetailViewModel
-                )
-            }
-            .tabItem {
-                Label(
-                    "tab.favorites",
-                    systemImage: "heart.fill"
-                )
-            }
-            .tag(3)
+                LazyView {
+                    FavoritesView(
+                        viewModel: makeFavoritesViewModel(),
+                        makeRowViewModel: makeArticleRowViewModel,
+                        makeDetailViewModel: makeArticleDetailViewModel
+                    )
+                }
+                .tabItem {
+                    Label("tab.favorites", systemImage: "heart.fill")
+                }
+                .tag(3)
 
-            LazyView {
-                SettingsView(
-                    viewModel: makeSettingsViewModel(),
-                    makeAboutViewModel: makeAboutViewModel,
-                    //dumpNetworkMetrics: dumpNetworkMetrics
-                )
+                LazyView {
+                    SettingsView(
+                        viewModel: makeSettingsViewModel(),
+                        makeAboutViewModel: makeAboutViewModel
+                    )
+                }
+                .tabItem {
+                    Label("tab.settings", systemImage: "gearshape.fill")
+                }
+                .tag(4)
             }
-            .tabItem {
-                Label(
-                    "tab.settings",
-                    systemImage: "gearshape.fill"
-                )
-            }
-            .tag(4)
-            }
+            // ✅ СТЕКЛЯННЫЙ ЭФФЕКТ (точно как в вашем оригинале)
+            .toolbarBackground(.visible, for: .tabBar)
+            .toolbarBackground(.ultraThinMaterial, for: .tabBar)
         }
-        .toolbarBackground(.visible, for: .tabBar)
-        .toolbarBackground(.ultraThinMaterial, for: .tabBar)
-
-        // 🌙 Реактивная тема — корректно
+        // 🌙 Тема
         .environment(
             \.colorScheme,
             settingsManager.isDarkMode ? .dark : .light
