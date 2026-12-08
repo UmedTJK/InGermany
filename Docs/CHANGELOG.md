@@ -25,7 +25,7 @@
 
 ### Changed
 - Архитектура навигации: `HomeView` теперь принимает `@Binding var selectedTab: Int` для программного переключения вкладок через поиск.
-- `CustomTabBarView` удалён из проекта в пользу нативного системного `TabView`.
+- `CustomTabBarView` удалён из проекта в пользу нативного системного `TabView`. (Файл физически отсутствует — подтверждено `find` 2026-02-22.)
 - `ContentView` полностью восстановлен как корневой контейнер для `TabView`.
 
 ### Fixed
@@ -109,7 +109,8 @@
 - Introduced DI-based `NetworkMetricsCollecting` with typed `NetworkMetric` counters for `NetworkService`
 - Metrics extracted into `NetworkMetrics.swift` and wired via constructor injection (default: no-op collector)
 - Added Debug-only launch snapshot logging for quick inspection after typical user flow
-- Added lightweight Debug overlay view and linked it from Settings → Debug section
+- Added lightweight Debug overlay view and linked it from Settings → Debug section.
+  **Note (2026-02-22):** `Views/NetworkMetricsDebugView.swift` по указанному пути не найден (`find`). Требуется проверка — возможно, файл перемещён или ещё не добавлен.
 
 ### Notes
 - F4 stabilization milestone merged to `main` and pushed
@@ -120,7 +121,8 @@
 
 ### Architecture & DI
 - DI migration completed across app + SharedKit: removed singleton usage and enforced constructor injection
-- Localization decoupled: `LocalizationManager` is pure DI (no `AppStorage`, no `.shared`)
+- Localization decoupled: `LocalizationManager` is pure DI (no `AppStorage`, no `.shared`).
+  **Note (2026-02-22):** Позже (v0.3.1) произошёл переход на Apple Native Localization; `LocalizationManager` остался только в `Packages/SharedKit` как legacy.
 - View layer updated to use DI-based `LocalizationManager` + `AppContainer` wiring
 
 ### Tests
@@ -323,7 +325,7 @@
 - RecentlyReadSection получает статьи через ReadingStatsManager
 
 ### Removed
-- Удалён `ReadingHistoryManager` как устаревший компонент
+- `ReadingHistoryManager` помечен как устаревший и удалён из DI-графа. (Файл `Managers/ReadingHistoryManager.swift` физически существует и содержит `static let shared` — legacy, не используется в новом коде. Подтверждено `grep` 2026-02-22.)
 
 ---
 

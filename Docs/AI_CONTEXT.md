@@ -1,8 +1,8 @@
 # AI_CONTEXT.md — InGermany (iOS)
-**Last update:** 2026-02-21  
+**Last update:** 2026-02-22  
 **Repository scope:** iOS app only (SwiftUI). macOS Editor is in a separate repository and is NOT a dependency here.
 
-
+---
 
 ## 1) Project Overview
 
@@ -10,7 +10,8 @@
 
 **UI:** SwiftUI  
 **Arch style (current):** MVVM + Repository + Actor-based data layer + DI container (AppContainer) + explicit bootstrap  
-**Offline-first:** Bundle → in-memory/disk cache → network refresh
+**Offline-first:** Bundle → in-memory/disk cache → network refresh  
+**Localization:** Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`). Кастомный `LocalizationManager` вынесен в `Packages/SharedKit` как legacy и не используется в основном UI-флоу.
 
 ---
 
@@ -32,6 +33,11 @@ Runtime caching:
 - Disk (memory TTL cache): `CacheService` actor
 - File cache for network JSON: `NetworkService` file cache
 
+### 2.3 Localization truth
+- UI-строки: `Core/Localizable.xcstrings` (String Catalog), доступ через `String(localized:)`.
+- Настройки языка: `Core/LocalizationSettings.swift` + `@AppStorage("selectedLanguage")`.
+- `Packages/SharedKit/Sources/SharedKit/Services/LocalizationManager.swift` — **legacy**, не подключён к основному UI-графу. Не добавлять новые зависимости на него.
+
 ---
 
 ## 3) High-Level Architecture (current reality)
@@ -41,6 +47,8 @@ Runtime caching:
   - `Core/InGermanyApp.swift` — app entry + environment injection
   - `Core/ContentView.swift` — TabView composition (lazy per tab)
   - `Core/AppContainer.swift` — DI container *facade*, VM factories
+  - `Core/LocalizationSettings.swift` — язык + Apple localization wiring
+  - `Core/Observability/AppLogger.swift` — DEBUG-safe logging
 - **Views** (SwiftUI screens, sections, components)
 - **ViewModels** (MVVM logic)
 - **Protocols** (contracts for repos/managers/services)
@@ -50,12 +58,13 @@ Runtime caching:
 - **Services**
   - `DataService` (actor) — core offline-first orchestrator (cache, load, refresh, streams)
   - `NetworkService` (class; DI-owned) — bundle/cache/network loader + file cache; retry + cancellation-aware backoff; refresh dedup per file
-  - `CacheService` (actor singleton) — TTL memory cache
+  - `CacheService` (actor) — TTL memory cache
   - `DefaultsStore` — UserDefaults Codable helpers (sync + async variants; JSON encode/decode off-main)
 - **Managers**
   - Managers are DI-owned instances created by AppContainer; persistence bootstrapped explicitly (no async side-effects in init).
   - `SettingsManager` — ObservableObject wrapper over `@AppStorage`
-- **Formatters / UIUtils** — formatting + UI helpers
+  - `ReadingHistoryManager` — **legacy / не в DI-графе** (файл существует, содержит `static let shared`; не использовать в новом коде)
+- **Formatters / UIUtils** — formatting + UI helpers (Design System: `UIUtils/DesignSystem/DS.swift`)
 
 ### 3.2 Real data flow
 Typical flow (Articles):
@@ -69,9 +78,10 @@ CategoriesRepositoryImpl.bootstrap() → DataService.loadCategories() (injected)
 DI is now the primary composition mechanism.
 
 - `AppContainer` creates repositories, services, managers and ViewModels via factory methods.
-- No `.shared` singletons are used in the production graph (Docs may still mention historic usage).
+- No `.shared` singletons are used in the production graph (Docs may still mention historic usage).  
+  **Note:** `ReadingHistoryManager.shared` и `DefaultCategoriesRepository.shared` — legacy, не в DI-графе (по результатам grep 2026-02-22).
 - App lifecycle uses explicit bootstrapping:
-  - `AppContainer.bootstrap()` preloads localization and bootstraps persistent managers (reading stats, favorites) asynchronously.
+  - `AppContainer.bootstrap()` preloads data and bootstraps persistent managers (reading stats, favorites) asynchronously.
 - `SettingsManager` is a single source of truth instance (created in `InGermanyApp.init()` and injected into `AppContainer`).
 
 ---
@@ -97,7 +107,8 @@ DI is now the primary composition mechanism.
 
 InGermanyApp injects a single SettingsManager instance into the environment and uses it as the theme source (preferredColorScheme). The same instance is injected into AppContainer.
 
-**Reading statistics are bootstrapped explicitly and persisted via async DefaultsStore (encode/decode off-main).**
+**Localization:** UI-строки берутся из `Localizable.xcstrings` через `String(localized:)`; выбор языка — `LocalizationSettings` + `@AppStorage("selectedLanguage")`.  
+**Reading statistics** are bootstrapped explicitly and persisted via async DefaultsStore (encode/decode off-main).
 
 ---
 
@@ -111,6 +122,8 @@ This repo includes SwiftPM packages:
 **Current runtime status:** They exist in the repo, but they are **not** the core architecture path described above (main app domain uses `Models/*`).
 
 **Rule:** Do not assume packages are used unless Xcode target imports them. Treat them as legacy / experimental until proven otherwise.
+
+**Localization in packages:** `SharedKit` содержит legacy `LocalizationManager.swift`. Он не используется в основном UI-флоу. Не добавлять новые зависимости на него.
 
 ---
 
@@ -127,6 +140,12 @@ NetworkService is still not an actor. While dedup + retry improved safety, full 
 
 ### 7.4 SettingsManager uses @AppStorage directly
 Harder to test deterministically; not injectable via protocol in a strict way.
+
+### 7.5 Legacy `LocalizationManager` in `Packages/SharedKit`
+Кастомный `LocalizationManager` (хардкод-словарь, 200+ ключей) вынесен в `Packages/SharedKit` как legacy. Основной UI использует Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`). Не добавлять новые зависимости на `SharedKit.LocalizationManager`.
+
+### 7.6 Legacy singletons not in DI graph
+`ReadingHistoryManager.shared` и `DefaultCategoriesRepository.shared` — legacy (по результатам grep 2026-02-22). Не использовать в новом коде; при рефакторинге — удалить или перевести на DI.
 
 ---
 
@@ -150,6 +169,11 @@ Harder to test deterministically; not injectable via protocol in a strict way.
 - Avoid doing heavy I/O on main thread.
 - If you add background refresh, ensure it does not block initial UI rendering.
 
+### 8.5 Localization rules (current)
+- UI-строки — только через `String(localized:)` и ключи в `Core/Localizable.xcstrings`.
+- Выбор языка — `LocalizationSettings` + `@AppStorage("selectedLanguage")`.
+- Не использовать `LocalizationManager` из `Packages/SharedKit` в новом коде.
+
 ---
 
 ## 9) Roadmap to “Architectural Ideal” (future, not current)
@@ -162,6 +186,7 @@ Minimal steps (order matters):
 3) Convert NetworkService to actor OR synchronize file-cache critical sections (if needed).
 4) Replace `@AppStorage` usage in core UI flow with a protocol-driven SettingsStore (optional)
 5) Add integration tests for DI graph + offline-first scenarios
+6) Удалить legacy `ReadingHistoryManager` / `DefaultCategoriesRepository.shared` / `SharedKit.LocalizationManager` после миграции.
 
 ---
 
@@ -170,6 +195,8 @@ Minimal steps (order matters):
 - DI root: `Core/AppContainer.swift`
 - App entry & env: `Core/InGermanyApp.swift`
 - Tabs composition: `Core/ContentView.swift`
+- Localization settings: `Core/LocalizationSettings.swift`
+- String catalog: `Core/Localizable.xcstrings`
 - Data core: `Services/DataService.swift` (actor)
 - Network loader: `Services/NetworkService.swift` (retry + dedup refresh)
 - TTL cache: `Services/CacheService.swift` (actor)

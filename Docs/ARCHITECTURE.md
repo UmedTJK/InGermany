@@ -25,7 +25,7 @@
 - Views never create services/repos/managers directly.
 - ViewModels receive all dependencies via initializer.
 - Views may use EnvironmentObject only for UI-scoped state that is truly global for UI tree
-  (e.g. LocalizationManager, TextSizeManager) — injected from AppContainer/InGermanyApp.
+  (e.g. LocalizationSettings, TextSizeManager) — injected from AppContainer/InGermanyApp.
 
 ### Domain layer
 **Contains:**
@@ -41,7 +41,8 @@
 - Repositories implementations
 - Services: DataService
 - Infrastructure: NetworkService, CacheService
-- Managers: FavoritesManager, RatingManager, ReadingStatsManager, TextSizeManager, LocalizationManager
+- Managers: FavoritesManager, RatingManager, ReadingStatsManager, TextSizeManager
+  (LocalizationManager — legacy, см. v2.3 §13)
 
 **Rules:**
 - Concrete implementations are created only in AppContainer (composition root).
@@ -65,7 +66,7 @@ AppContainer
   - RatingManager
   - ReadingStatsManager (exposed via ReadingStatsManagingProtocol; concrete kept private in AppContainer)
   - TextSizeManager
-  - LocalizationManager
+  - LocalizationSettings (Apple Native Localization wiring)
 
 ### Flow direction
 Presentation → Protocol → Concrete
@@ -82,6 +83,7 @@ No reverse dependencies from Data/Managers into Presentation.
 
 ### Rules
 1. No `.shared` in production code.
+   **Note (v2.3):** `ReadingHistoryManager.shared` и `DefaultCategoriesRepository.shared` — legacy, не в DI-графе (по результатам grep 2026-02-22). Не использовать в новом коде.
 2. All service/manager/repository dependencies are injected through initializers.
 3. AppContainer is the only place where concrete instances are created.
 4. Views do not instantiate dependencies (except small value objects).
@@ -92,7 +94,7 @@ No reverse dependencies from Data/Managers into Presentation.
 In `InGermanyApp` we inject:
 - `appContainer` as EnvironmentObject
 - UI-scoped managers (if needed) as EnvironmentObject
-  (LocalizationManager, TextSizeManager, etc.)
+  (LocalizationSettings, TextSizeManager, etc.)
 
 ---
 
@@ -126,8 +128,9 @@ In `InGermanyApp` we inject:
   - Concrete instance is private in AppContainer
 - **TextSizeManager**
   - Tracks user preferred text size
-- **LocalizationManager**
-  - Translation lookup & preload
+- **LocalizationSettings** (Apple Native Localization)
+  - Wires `String(localized:)` + `Localizable.xcstrings` + `@AppStorage("selectedLanguage")`
+  - `LocalizationManager` из `Packages/SharedKit` — legacy (см. v2.3 §13)
 
 ---
 
@@ -151,11 +154,12 @@ In `InGermanyApp` we inject:
 ## Migration notes
 This project was migrated from singleton-heavy access (`*.shared`) to explicit DI:
 - Favorites DI cleanup (UI + ViewModels decoupled from concrete manager)
-- Rating/TextSize/ReadingStats/Localization moved to DI
+- Rating/TextSize/ReadingStats moved to DI
 - CacheService + NetworkService moved to DI
 - DataService and repositories composed via AppContainer
 - Encapsulated ReadingStatsManager behind protocol and UI-only accessor
 - Temporarily disabled reading statistics in Settings to prevent main-thread UI freeze
+- Localization migrated to Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`)
 
 ---
 
@@ -318,7 +322,7 @@ EnvironmentObject is allowed only for UI-scoped state that is truly global acros
 
 Allowed examples:
 - AppContainer
-- LocalizationManager
+- LocalizationSettings
 - TextSizeManager
 
 Restrictions:
@@ -457,6 +461,7 @@ AppContainer is the only composition root.
 - async/await (structured concurrency only)
 - Protocol-oriented design
 - Dependency Injection via AppContainer
+- Localization: Apple Native (`String(localized:)` + `Localizable.xcstrings`)
 
 ---
 
@@ -578,6 +583,8 @@ Forbidden:
 - Accessing global singletons
 - Implicit dependency lookup
 
+**Note (v2.3):** `ReadingHistoryManager.shared` и `DefaultCategoriesRepository.shared` — legacy, не в DI-графе (по результатам grep 2026-02-22). Не использовать в новом коде.
+
 ---
 
 ## 6.2 EnvironmentObject Policy
@@ -585,7 +592,7 @@ Forbidden:
 EnvironmentObject is allowed only for true UI-global state.
 
 Allowed examples:
-- LocalizationManager
+- LocalizationSettings
 - TextSizeManager
 
 Restrictions:
@@ -726,6 +733,7 @@ Completed milestones (F5 Phase 1 — Observability Foundation):
    - refresh success/failure
 12. Debug-only metrics snapshot logging on app launch.
 13. Debug Metrics View integrated into Settings (DEBUG-only).
+    **Note (v2.3):** `Views/NetworkMetricsDebugView.swift` по указанному пути не найден (find 2026-02-22). Требуется проверка — возможно, файл перемещён или ещё не добавлен.
 
 The architecture is now:
 - Concurrency-safe
@@ -745,11 +753,13 @@ Next phases:
 The project was migrated from singleton-heavy architecture to full DI:
 
 - Removed all *.shared usage
+  **Note (v2.3):** legacy `.shared` остаётся в `ReadingHistoryManager` и `DefaultCategoriesRepository` (не в DI-графе).
 - Introduced protocol-based contracts
 - Centralized wiring in AppContainer
 - Stabilized test suite under DI
 - Encapsulated ReadingStatsManager behind protocol
 - Entered Concurrency Stabilization Phase (2026-02)
+- Localization migrated to Apple Native (`String(localized:)` + `Localizable.xcstrings`); `LocalizationManager` остался только в `Packages/SharedKit` как legacy
 
 ---
 
