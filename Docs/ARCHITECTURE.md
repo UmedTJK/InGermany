@@ -7,7 +7,7 @@
 - Dependency Injection via composition root (AppContainer)
 
 ## High-level goals
-- No singletons in production code (no hidden global state)
+- No **active** `.shared` usage in production graph; legacy `.shared` declarations remain in `ReadingHistoryManager`/`DefaultCategoriesRepository` (unused, not in DI graph).
 - Explicit dependencies through initializers (testable by construction)
 - Presentation depends on protocols, not concrete implementations
 - AppContainer is the only composition root
@@ -82,7 +82,7 @@ No reverse dependencies from Data/Managers into Presentation.
 ## DI strategy
 
 ### Rules
-1. No `.shared` in production code.
+1. No **active** `.shared` usage in production graph; legacy `.shared` declarations remain (see Note v2.3 below).
    **Note (v2.3):** `ReadingHistoryManager.shared` и `DefaultCategoriesRepository.shared` — legacy, не в DI-графе (по результатам grep 2026-02-22). Не использовать в новом коде.
 2. All service/manager/repository dependencies are injected through initializers.
 3. AppContainer is the only place where concrete instances are created.
@@ -180,7 +180,7 @@ This project follows a strict Dependency Injection architecture with a single co
 
 Core principles:
 
-1. No hidden global state (no singletons in production code).
+1. No **active** `.shared` usage in production graph; legacy `.shared` declarations remain in `ReadingHistoryManager`/`DefaultCategoriesRepository` (unused, not in DI graph).
 2. All dependencies are explicit via initializers.
 3. Clear separation of Presentation, Domain, and Data layers.
 4. Unidirectional dependency flow.
@@ -443,7 +443,7 @@ This project follows a strict Dependency Injection architecture with a single co
 
 Core principles:
 
-1. No hidden global state (no singletons in production code).
+1. No **active** `.shared` usage in production graph; legacy `.shared` declarations remain in `ReadingHistoryManager`/`DefaultCategoriesRepository` (unused, not in DI graph).
 2. All dependencies are explicit via initializers.
 3. Clear separation of Presentation, Domain, and Data layers.
 4. Unidirectional dependency flow.
@@ -741,6 +741,11 @@ The architecture is now:
 - Observable in DEBUG
 - Release-clean (no debug metrics overhead)
 
+## 12.1 Known deviations (v2.3)
+
+- `LocalizationManager` создаётся напрямую в `HomeViewModel.swift:60` и `ReadingStatsManager.swift:28` (обход DI) — legacy, подлежит миграции на `String(localized:)` + `Localizable.xcstrings`.
+- `ReadingHistoryManager.shared` / `DefaultCategoriesRepository.shared` — объявлены, но **0 использований** в production graph (см. Note v2.3 в §6.1).
+
 Next phases:
 - F5 Phase 2: latency & duration metrics
 - F6: performance optimization & profiling
@@ -759,7 +764,7 @@ The project was migrated from singleton-heavy architecture to full DI:
 - Stabilized test suite under DI
 - Encapsulated ReadingStatsManager behind protocol
 - Entered Concurrency Stabilization Phase (2026-02)
-- Localization migrated to Apple Native (`String(localized:)` + `Localizable.xcstrings`); `LocalizationManager` остался только в `Packages/SharedKit` как legacy
+- Localization migrated to Apple Native (`String(localized:)` + `Localizable.xcstrings`); `LocalizationManager` остался в `Packages/SharedKit` как legacy, **но всё ещё используется** в production; создаётся напрямую в `HomeViewModel.swift:60` и `ReadingStatsManager.swift:28` (обход DI) — см. §12.1
 
 ---
 
