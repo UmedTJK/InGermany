@@ -11,7 +11,7 @@
 **UI:** SwiftUI  
 **Arch style (current):** MVVM + Repository + Actor-based data layer + DI container (AppContainer) + explicit bootstrap  
 **Offline-first:** Bundle → in-memory/disk cache → network refresh  
-**Localization:** Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`). Кастомный `LocalizationManager` вынесен в `Packages/SharedKit` как legacy и не используется в основном UI-флоу.
+**Localization:** Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`). Кастомный `LocalizationManager` вынесен в `Packages/SharedKit` как legacy по расположению, **но всё ещё используется** в production: `AppContainer.swift:87`, `HomeViewModel.swift:60`, `ReadingStatsManager.swift:28`, `@EnvironmentObject` в 10 View и 7 ViewModel. Миграция на Apple Native Localization **не завершена**. Новый код — только через `String(localized:)` + `Localizable.xcstrings`.
 
 ---
 
@@ -36,7 +36,7 @@ Runtime caching:
 ### 2.3 Localization truth
 - UI-строки: `Core/Localizable.xcstrings` (String Catalog), доступ через `String(localized:)`.
 - Настройки языка: `Core/LocalizationSettings.swift` + `@AppStorage("selectedLanguage")`.
-- `Packages/SharedKit/Sources/SharedKit/Services/LocalizationManager.swift` — **legacy**, не подключён к основному UI-графу. Не добавлять новые зависимости на него.
+- `Packages/SharedKit/Sources/SharedKit/Services/LocalizationManager.swift` — legacy по расположению, **но всё ещё используется** в production (см. §1, §7.5). Не добавлять новые зависимости на него; миграция на `String(localized:)` — в процессе.
 
 ---
 
@@ -123,7 +123,7 @@ This repo includes SwiftPM packages:
 
 **Rule:** Do not assume packages are used unless Xcode target imports them. Treat them as legacy / experimental until proven otherwise.
 
-**Localization in packages:** `SharedKit` содержит legacy `LocalizationManager.swift`. Он не используется в основном UI-флоу. Не добавлять новые зависимости на него.
+**Localization in packages:** `SharedKit` содержит legacy `LocalizationManager.swift`. Он **всё ещё используется** в production (см. §1, §7.5) — миграция не завершена. Не добавлять новые зависимости на него.
 
 ---
 
@@ -142,7 +142,7 @@ NetworkService is still not an actor. While dedup + retry improved safety, full 
 Harder to test deterministically; not injectable via protocol in a strict way.
 
 ### 7.5 Legacy `LocalizationManager` in `Packages/SharedKit`
-Кастомный `LocalizationManager` (хардкод-словарь, 200+ ключей) вынесен в `Packages/SharedKit` как legacy. Основной UI использует Apple Native Localization (`String(localized:)` + `Localizable.xcstrings`). Не добавлять новые зависимости на `SharedKit.LocalizationManager`.
+Кастомный `LocalizationManager` (хардкод-словарь, 200+ ключей) вынесен в `Packages/SharedKit` как legacy. Основной UI **частично** использует Apple Native Localization (`String(localized:)` — 3 вхождения: `Views/SettingsView.swift:194`, `Views/ArticleDetailView.swift:75,82`); основной путь — legacy `LocalizationManager`. Создаётся в `AppContainer.swift:87`, `HomeViewModel.swift:60`, `ReadingStatsManager.swift:28`; `@EnvironmentObject` в 10 View и 7 ViewModel. **Миграция не завершена.** Не добавлять новые зависимости на `SharedKit.LocalizationManager`.
 
 ### 7.6 Legacy singletons not in DI graph
 `ReadingHistoryManager.shared` и `DefaultCategoriesRepository.shared` — legacy (по результатам grep 2026-02-22). Не использовать в новом коде; при рефакторинге — удалить или перевести на DI.
@@ -198,7 +198,7 @@ Minimal steps (order matters):
 - Localization settings: `Core/LocalizationSettings.swift`
 - String catalog: `Core/Localizable.xcstrings`
 - Data core: `Services/DataService.swift` (actor)
-- Network loader: `Services/NetworkService.swift` (retry + dedup refresh)
+- Network loader: `Services/Network/NetworkService.swift` (retry + dedup refresh)
 - TTL cache: `Services/CacheService.swift` (actor)
 - Settings: `Managers/SettingsManager.swift`
 - UserDefaults helper: `Services/DefaultsStore.swift` (async variants)
