@@ -12,25 +12,25 @@
 │   │   └── AppLogger.swift
 │   └── View+AppEnvironment.swift
 ├── Docs
-│   ├── AI_CONTEXT_20251006.md
+│   ├── _archive
+│   │   ├── AI_CONTEXT_20251006.md
+│   │   ├── ARCHITECTURE_ISSUES_old.md
+│   │   ├── ARCHITECTURE_ISSUES.md
+│   │   ├── di_refactoring_progress.md
+│   │   └── git_snapshot.md
 │   ├── AI_CONTEXT.md
-│   ├── ARCHITECTURE_ISSUES_old.md
-│   ├── ARCHITECTURE_ISSUES.md
 │   ├── ARCHITECTURE.md
 │   ├── ARTICLE_EDITOR_ROADMAP.md
 │   ├── AUDIT_2026-02-21_TECHNICAL_PLAN.md
 │   ├── CHANGELOG.md
 │   ├── CLEAN_CODE_CHECKLIST.md
 │   ├── DI_GRAPH.md
-│   ├── di_refactoring_progress.md
 │   ├── Git_Mini_Guide.md
-│   ├── git_snapshot.md
 │   ├── hooks
 │   │   └── pre-push.template
 │   ├── locations_README.md
 │   ├── next_steps.md
 │   ├── project_tree.md
-│   ├── project_tree.txt
 │   ├── PROMPTS_FOR_AI_AGENTS.md
 │   ├── README.md
 │   ├── screenshots
@@ -292,4 +292,4 @@
     │   └── UsefulToolsSection.swift
     └── SettingsView.swift
 
-77 directories, 216 files
+78 directories, 215 files
