@@ -1,5 +1,5 @@
 # AI_CONTEXT.md — InGermany (iOS)
-**Last update:** 2026-02-22  
+**Last update:** 2026-12-08  
 **Repository scope:** iOS app only (SwiftUI). macOS Editor is in a separate repository and is NOT a dependency here.
 
 ---

@@ -432,7 +432,7 @@ End of specification.
 
 # InGermany — Architecture Specification (v2.3)
 
-📅 Updated: 2026-02-22  
+📅 Updated: 2026-12-08  
 🏷 Status: Concurrency Stabilization + Observability Foundation  
 
 ---
